@@ -177,7 +177,7 @@ restarts.
 
 > TODO before submitting: deploy both halves and fill these in.
 
-- **GitHub repository:** _TODO — public repo URL_
+- **GitHub repository:** https://github.com/Rahul-Sahani04/patient-admission-management-app
 - **Live frontend:** _TODO — e.g. Vercel/Netlify URL (set `VITE_API_URL` to the backend's `/api/v1`)_
 - **Live backend:** _TODO — e.g. Render/Railway URL, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT` from `backend/`, and set `FRONTEND_URL` to the live frontend origin_
 
