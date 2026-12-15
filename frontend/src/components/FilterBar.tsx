@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import type { OptionSets } from "../types";
 
 export interface FilterState {
@@ -5,6 +6,7 @@ export interface FilterState {
   ward: string;
   department: string;
   doctor: string;
+  status: string;
 }
 
 interface FilterBarProps {
@@ -28,20 +30,24 @@ export default function FilterBar({
     filters.query.trim() !== "" ||
     filters.ward !== "" ||
     filters.department !== "" ||
-    filters.doctor !== "";
+    filters.doctor !== "" ||
+    filters.status !== "";
 
   return (
     <section className="filters" aria-label="Search and filter patients">
       <div className="filters-grid">
         <label className="field">
           <span>Search by name</span>
-          <input
-            type="search"
-            value={filters.query}
-            onChange={(e) => onChange({ query: e.target.value })}
-            placeholder="Type part of a name…"
-            aria-label="Search patients by name"
-          />
+          <div className="search-input-wrap">
+            <Search size={15} className="search-input-icon" aria-hidden="true" />
+            <input
+              type="search"
+              value={filters.query}
+              onChange={(e) => onChange({ query: e.target.value })}
+              placeholder="Search patient name…"
+              aria-label="Search patients by name"
+            />
+          </div>
         </label>
 
         <label className="field">
@@ -87,6 +93,22 @@ export default function FilterBar({
             {options.doctors.map((d) => (
               <option key={d} value={d}>
                 {d}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
+          <span>Status</span>
+          <select
+            value={filters.status}
+            onChange={(e) => onChange({ status: e.target.value })}
+            aria-label="Filter by status"
+          >
+            <option value="">All statuses</option>
+            {options.statuses.map((s) => (
+              <option key={s} value={s}>
+                {s}
               </option>
             ))}
           </select>

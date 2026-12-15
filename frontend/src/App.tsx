@@ -1,15 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import {
+  Activity,
+  BedDouble,
+  CheckCircle2,
+  ClipboardList,
+  Cross,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Users,
+} from "lucide-react";
 import FilterBar, { type FilterState } from "./components/FilterBar";
 import PatientTable from "./components/PatientTable";
 import PatientForm from "./components/PatientForm";
 import DeleteDialog from "./components/DeleteDialog";
 import Toast, { type ToastData } from "./components/Toast";
+import { getAvatarTone, getInitials } from "./lib/avatar";
 import { patientApi } from "./services/patientApi";
 import { FALLBACK_OPTIONS } from "./lib/options";
 import { ApiError, type OptionSets, type Patient } from "./types";
 
-const EMPTY_FILTERS: FilterState = { query: "", ward: "", department: "", doctor: "" };
+const EMPTY_FILTERS: FilterState = {
+  query: "",
+  ward: "",
+  department: "",
+  doctor: "",
+  status: "",
+};
 
 export default function App() {
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -71,6 +88,7 @@ export default function App() {
       if (filters.ward && p.ward !== filters.ward) return false;
       if (filters.department && p.department !== filters.department) return false;
       if (filters.doctor && p.doctor !== filters.doctor) return false;
+      if (filters.status && p.status !== filters.status) return false;
       return true;
     });
   }, [patients, filters]);
@@ -79,7 +97,8 @@ export default function App() {
     filters.query.trim() !== "" ||
     filters.ward !== "" ||
     filters.department !== "" ||
-    filters.doctor !== "";
+    filters.doctor !== "" ||
+    filters.status !== "";
 
   const openCreate = () => {
     setEditing(null);
@@ -129,96 +148,263 @@ export default function App() {
     }
   };
 
+  const recentAdmissions = useMemo(
+    () =>
+      [...patients]
+        .filter((p) => p.status === "Admitted")
+        .sort((a, b) => b.admission_date.localeCompare(a.admission_date) || b.id - a.id)
+        .slice(0, 6),
+    [patients]
+  );
+
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <p className="eyebrow">Hospital admission desk</p>
-          <h1>Patient Admission Management</h1>
-          <p className="subtitle">
-            Register patients, search the ledger, and track who is admitted or discharged.
-          </p>
+    <div className="workspace-layout">
+      <aside className="side-rail" aria-label="Primary navigation">
+        <div className="rail-top">
+          <div className="rail-brand" aria-hidden="true" title="Wardline">
+            <Cross size={18} />
+          </div>
+          <nav className="rail-nav" aria-label="Ledger quick views">
+            <button
+              type="button"
+              className="rail-btn"
+              aria-pressed={filters.status === ""}
+              aria-label="All patients"
+              title="All patients"
+              onClick={() => setFilters((prev) => ({ ...prev, status: "" }))}
+            >
+              <ClipboardList size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="rail-btn"
+              aria-pressed={filters.status === "Admitted"}
+              aria-label="Currently admitted"
+              title="Currently admitted"
+              onClick={() => setFilters((prev) => ({ ...prev, status: "Admitted" }))}
+            >
+              <BedDouble size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="rail-btn"
+              aria-pressed={filters.status === "Discharged"}
+              aria-label="Discharged patients"
+              title="Discharged patients"
+              onClick={() => setFilters((prev) => ({ ...prev, status: "Discharged" }))}
+            >
+              <CheckCircle2 size={18} aria-hidden="true" />
+            </button>
+          </nav>
         </div>
-        <button type="button" className="button button-primary" onClick={openCreate}>
-          <Plus size={16} /> Add Patient
+        <button
+          type="button"
+          className="rail-btn"
+          aria-label="Refresh patient records"
+          title="Refresh patient records"
+          onClick={() => void load()}
+        >
+          <RefreshCw size={18} aria-hidden="true" />
         </button>
-      </header>
+      </aside>
 
-      <section className="summary-strip" aria-label="Census summary">
-        <div>
-          <span className="summary-number">{summary.total}</span>
-          <span className="summary-label">Total patients</span>
-        </div>
-        <div>
-          <span className="summary-number">{summary.admitted}</span>
-          <span className="summary-label">Admitted</span>
-        </div>
-        <div>
-          <span className="summary-number">{summary.discharged}</span>
-          <span className="summary-label">Discharged</span>
-        </div>
-      </section>
+      <div className="app-shell">
+        <header className="app-header">
+          <div>
+            <p className="eyebrow">
+              <Activity size={14} aria-hidden="true" /> Wardline admission desk
+            </p>
+            <h1>Patient List</h1>
+            <p className="subtitle">
+              Admission scheduling, ward assignments, and patient records management.
+            </p>
+          </div>
+          <button type="button" className="button button-primary" onClick={openCreate}>
+            <Plus size={16} aria-hidden="true" /> Add Patient
+          </button>
+        </header>
 
-      <FilterBar
-        filters={filters}
-        options={options}
-        shown={filtered.length}
-        total={patients.length}
-        onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
-        onReset={() => setFilters(EMPTY_FILTERS)}
-      />
+        <section className="summary-strip" aria-label="Census summary">
+          <button
+            type="button"
+            className="summary-card"
+            aria-pressed={filters.status === ""}
+            onClick={() => setFilters((prev) => ({ ...prev, status: "" }))}
+          >
+            <div className="summary-card-head">
+              <span className="summary-icon">
+                <Users size={18} aria-hidden="true" />
+              </span>
+              <div>
+                <span className="summary-title">Total Patients</span>
+                <span className="summary-sub">All registered admissions</span>
+              </div>
+            </div>
+            <span className="summary-number">{summary.total}</span>
+          </button>
 
-      <main>
-        <PatientTable
-          patients={filtered}
-          totalCount={patients.length}
-          loading={loading}
-          error={loadError}
-          isFiltered={isFiltered}
-          dischargingId={dischargingId}
-          onRetry={load}
-          onResetFilters={() => setFilters(EMPTY_FILTERS)}
-          onAdd={openCreate}
-          onEdit={(p) => {
-            setEditing(p);
-            setFormOpen(true);
+          <button
+            type="button"
+            className="summary-card summary-card-admitted"
+            aria-pressed={filters.status === "Admitted"}
+            onClick={() =>
+              setFilters((prev) => ({
+                ...prev,
+                status: prev.status === "Admitted" ? "" : "Admitted",
+              }))
+            }
+          >
+            <div className="summary-card-head">
+              <span className="summary-icon">
+                <BedDouble size={18} aria-hidden="true" />
+              </span>
+              <div>
+                <span className="summary-title">Currently Admitted</span>
+                <span className="summary-sub">Active in-ward patients</span>
+              </div>
+            </div>
+            <span className="summary-number">{summary.admitted}</span>
+          </button>
+
+          <button
+            type="button"
+            className="summary-card summary-card-discharged"
+            aria-pressed={filters.status === "Discharged"}
+            onClick={() =>
+              setFilters((prev) => ({
+                ...prev,
+                status: prev.status === "Discharged" ? "" : "Discharged",
+              }))
+            }
+          >
+            <div className="summary-card-head">
+              <span className="summary-icon">
+                <CheckCircle2 size={18} aria-hidden="true" />
+              </span>
+              <div>
+                <span className="summary-title">Discharged</span>
+                <span className="summary-sub">Completed hospital stays</span>
+              </div>
+            </div>
+            <span className="summary-number">{summary.discharged}</span>
+          </button>
+        </section>
+
+        <div className="dashboard-grid">
+          <main className="ledger-card">
+            <div className="ledger-header">
+              <h2>Patient History</h2>
+              <span className="count-pill">
+                {filtered.length} of {patients.length}
+              </span>
+            </div>
+
+            <FilterBar
+              filters={filters}
+              options={options}
+              shown={filtered.length}
+              total={patients.length}
+              onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+              onReset={() => setFilters(EMPTY_FILTERS)}
+            />
+
+            <PatientTable
+              patients={filtered}
+              totalCount={patients.length}
+              loading={loading}
+              error={loadError}
+              isFiltered={isFiltered}
+              dischargingId={dischargingId}
+              onRetry={load}
+              onResetFilters={() => setFilters(EMPTY_FILTERS)}
+              onAdd={openCreate}
+              onEdit={(p) => {
+                setEditing(p);
+                setFormOpen(true);
+              }}
+              onDelete={(p) => {
+                setDeleteError(null);
+                setDeleting(p);
+              }}
+              onDischarge={handleDischarge}
+            />
+          </main>
+
+          <aside className="side-panel" aria-label="Active ward admissions">
+            <div className="side-panel-header">
+              <h2>Active Ward Queue</h2>
+              <span className="count-pill">{summary.admitted}</span>
+            </div>
+            {recentAdmissions.length === 0 ? (
+              <p className="recent-empty">No active admissions right now.</p>
+            ) : (
+              <ul className="recent-list">
+                {recentAdmissions.map((p) => {
+                  const tone = getAvatarTone(p.name);
+                  return (
+                    <li key={p.id} className="recent-item">
+                      <span
+                        className="avatar-circle"
+                        style={{ backgroundColor: tone.bg, color: tone.fg }}
+                        aria-hidden="true"
+                      >
+                        {getInitials(p.name)}
+                      </span>
+                      <div className="recent-info">
+                        <span className="recent-name">{p.name}</span>
+                        <span className="recent-meta">
+                          {p.ward} · {p.doctor}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        onClick={() => {
+                          setEditing(p);
+                          setFormOpen(true);
+                        }}
+                        aria-label={`Edit ${p.name}`}
+                        title="Edit record"
+                      >
+                        <Pencil size={14} aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </aside>
+        </div>
+
+        <footer className="app-footer">
+          React + TypeScript frontend · FastAPI (Python) backend — every write is
+          validated in the browser and again by the API.
+        </footer>
+
+        <PatientForm
+          open={formOpen}
+          patient={editing}
+          options={options}
+          onClose={() => {
+            setFormOpen(false);
+            setEditing(null);
           }}
-          onDelete={(p) => {
-            setDeleteError(null);
-            setDeleting(p);
-          }}
-          onDischarge={handleDischarge}
+          onSaved={handleSaved}
+          notify={notify}
         />
-      </main>
 
-      <footer className="app-footer">
-        React + TypeScript frontend · FastAPI (Python) backend — every write is
-        validated in the browser and again by the API.
-      </footer>
+        <DeleteDialog
+          patient={deleting}
+          busy={deleteBusy}
+          error={deleteError}
+          onCancel={() => {
+            if (!deleteBusy) setDeleting(null);
+          }}
+          onConfirm={confirmDelete}
+        />
 
-      <PatientForm
-        open={formOpen}
-        patient={editing}
-        options={options}
-        onClose={() => {
-          setFormOpen(false);
-          setEditing(null);
-        }}
-        onSaved={handleSaved}
-        notify={notify}
-      />
-
-      <DeleteDialog
-        patient={deleting}
-        busy={deleteBusy}
-        error={deleteError}
-        onCancel={() => {
-          if (!deleteBusy) setDeleting(null);
-        }}
-        onConfirm={confirmDelete}
-      />
-
-      <Toast toast={toast} />
+        <Toast toast={toast} onDismiss={() => setToast(null)} />
+      </div>
     </div>
   );
 }

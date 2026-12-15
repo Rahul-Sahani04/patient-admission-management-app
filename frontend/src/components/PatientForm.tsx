@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Modal from "./Modal";
 import { patientApi } from "../services/patientApi";
 import { todayIso, validatePatient } from "../lib/validation";
@@ -52,6 +52,7 @@ export default function PatientForm({
   const [errors, setErrors] = useState<Partial<FormValues>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -60,6 +61,12 @@ export default function PatientForm({
     setFormError(null);
     setSaving(false);
   }, [open, patient]);
+
+  const focusErrorSummary = () => {
+    requestAnimationFrame(() => {
+      errorSummaryRef.current?.focus();
+    });
+  };
 
   const set = (key: keyof FormValues) => (e: { target: { value: string } }) => {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -79,7 +86,8 @@ export default function PatientForm({
     const clientErrors = validatePatient(form as PatientInput);
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors as Partial<FormValues>);
-      setFormError("Fix the highlighted fields before saving.");
+      setFormError("Please fix the highlighted fields before saving.");
+      focusErrorSummary();
       return;
     }
 
@@ -110,6 +118,7 @@ export default function PatientForm({
         setFormError("Unexpected error. Please try again.");
         notify("error", "Could not save record", "Unexpected client error.");
       }
+      focusErrorSummary();
       setSaving(false);
     }
   }
@@ -154,9 +163,25 @@ export default function PatientForm({
     >
       <form onSubmit={handleSubmit} noValidate>
         {formError && (
-          <p className="form-alert" role="alert">
-            {formError}
-          </p>
+          <div
+            ref={errorSummaryRef}
+            className="form-alert"
+            role="alert"
+            tabIndex={-1}
+          >
+            <p className="form-alert-title">{formError}</p>
+            {Object.keys(errors).length > 0 && (
+              <ul className="form-alert-list">
+                {(Object.entries(errors) as [keyof FormValues, string | undefined][])
+                  .filter(([, msg]) => Boolean(msg))
+                  .map(([key, msg]) => (
+                    <li key={key}>
+                      <a href={`#f-${key}`}>{msg}</a>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
         )}
 
         <div className="form-grid">
