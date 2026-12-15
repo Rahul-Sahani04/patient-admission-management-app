@@ -89,6 +89,9 @@ def test_options_endpoint(client):
     options = client.get("/api/v1/options").json()
     assert "ICU" in options["wards"]
     assert options["genders"] == ["Male", "Female", "Other"]
+    # Values used by the seeded demo patients must stay valid options.
+    assert "Emergency Medicine" in options["departments"]
+    assert "Dr. Karan Joshi" in options["doctors"]
 
 
 def field_of(response):

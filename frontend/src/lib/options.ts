@@ -18,12 +18,18 @@ export const DEPARTMENTS = [
   "Pediatrics",
   "General Medicine",
   "Dermatology",
+  "Emergency Medicine",
 ] as const;
 export const DOCTORS = [
   "Dr. Sharma",
   "Dr. Verma",
   "Dr. Mehta",
   "Dr. Singh",
+  "Dr. Rajesh Mehta",
+  "Dr. Ananya Singh",
+  "Dr. Amit Kapoor",
+  "Dr. Neha Malhotra",
+  "Dr. Karan Joshi",
 ] as const;
 
 export const OPTION_LISTS = {
