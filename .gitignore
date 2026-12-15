@@ -1,0 +1,23 @@
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
+
+# secrets — never commit env files (examples stay tracked)
+.env
+.env.*
+!.env.example
+
+# frontend (Vite)
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# backend (Python / FastAPI)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.db-journal
