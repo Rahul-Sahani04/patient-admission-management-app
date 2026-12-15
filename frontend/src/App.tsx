@@ -192,8 +192,8 @@ export default function App() {
       </main>
 
       <footer className="app-footer">
-        React + TypeScript frontend · FastAPI (Python) backend · SQLite database — every
-        write is validated in the browser and again by the API.
+        React + TypeScript frontend · FastAPI (Python) backend — every write is
+        validated in the browser and again by the API.
       </footer>
 
       <PatientForm

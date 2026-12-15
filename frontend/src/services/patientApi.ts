@@ -23,7 +23,7 @@ async function toApiError(response: Response): Promise<never> {
   } catch {
     // Non-JSON error body — keep the generic message above.
   }
-  throw new ApiError(response.status, detail);
+  throw new ApiError(detail);
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -34,7 +34,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
   } catch {
-    throw new ApiError(0, [
+    throw new ApiError([
       {
         field: "request",
         message: "Cannot reach the server. Is the backend running on port 8000?",
@@ -48,7 +48,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const patientApi = {
   list: () => request<Patient[]>("/patients"),
-  get: (id: number) => request<Patient>(`/patients/${id}`),
   create: (input: PatientInput) =>
     request<Patient>("/patients", {
       method: "POST",

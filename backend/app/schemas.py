@@ -8,7 +8,7 @@ always re-validates: anything invalid that reaches the API is rejected with
 import re
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from app.options import OPTION_LISTS
 
@@ -83,25 +83,11 @@ class PatientBase(_PatientFields):
             raise ValueError("Age must be between 0 and 120.")
         return value
 
-    @field_validator("gender")
+    @field_validator("gender", "ward", "department", "doctor")
     @classmethod
-    def _validate_gender(cls, value: str) -> str:
-        return _check_option("gender", "Gender", value)
-
-    @field_validator("ward")
-    @classmethod
-    def _validate_ward(cls, value: str) -> str:
-        return _check_option("ward", "Ward", value)
-
-    @field_validator("department")
-    @classmethod
-    def _validate_department(cls, value: str) -> str:
-        return _check_option("department", "Department", value)
-
-    @field_validator("doctor")
-    @classmethod
-    def _validate_doctor(cls, value: str) -> str:
-        return _check_option("doctor", "Doctor", value)
+    def _validate_option(cls, value: str, info: ValidationInfo) -> str:
+        field = info.field_name or ""
+        return _check_option(field, field.capitalize(), value)
 
     @field_validator("admission_date")
     @classmethod
@@ -118,14 +104,6 @@ class PatientBase(_PatientFields):
         if value not in OPTION_LISTS["status"]:
             raise ValueError("Status must be Admitted or Discharged.")
         return value
-
-
-class PatientCreate(PatientBase):
-    """Payload for POST /patients (status defaults to Admitted)."""
-
-
-class PatientUpdate(PatientBase):
-    """Payload for PUT /patients/{id} (full update, id preserved)."""
 
 
 class PatientOut(_PatientFields):

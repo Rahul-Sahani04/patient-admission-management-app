@@ -41,13 +41,11 @@ export interface ValidationDetail {
 
 /** Error thrown for non-2xx API responses; carries the backend's field errors. */
 export class ApiError extends Error {
-  status: number;
   detail: ValidationDetail[];
 
-  constructor(status: number, detail: ValidationDetail[]) {
+  constructor(detail: ValidationDetail[]) {
     super(detail[0]?.message ?? "Request failed");
     this.name = "ApiError";
-    this.status = status;
     this.detail = detail;
   }
 

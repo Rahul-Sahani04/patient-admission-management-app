@@ -84,7 +84,7 @@ frontend reads `frontend/.env` via Vite. **No secrets are committed** — both
 ### Tests
 
 ```bash
-cd backend && pip install -r requirements-dev.txt && python -m pytest tests -q   # 12 tests
+cd backend && pip install -r requirements-dev.txt && python -m pytest tests -q   # 13 tests
 cd frontend && npm run build   # type-check (tsc) + production build
 ```
 
@@ -157,30 +157,10 @@ patients
 Records are stored in the database file/URL above, so they survive server
 restarts.
 
-## 7. Screenshots
+## 7. Deployment
 
-> TODO before submitting: run the app, capture the screens below, and save
-> them under `docs/screenshots/` (create the folder), then uncomment the
-> image lines.
-
-- `docs/screenshots/dashboard.png` — census strip, filters and patient table (desktop)
-- `docs/screenshots/add-patient.png` — Add Patient form with a validation error
-- `docs/screenshots/mobile.png` — patient cards at mobile width (~375px)
-- `docs/screenshots/delete-confirm.png` — delete confirmation dialog
-
-<!-- ![Dashboard](docs/screenshots/dashboard.png) -->
-<!-- ![Add patient](docs/screenshots/add-patient.png) -->
-<!-- ![Mobile](docs/screenshots/mobile.png) -->
-<!-- ![Delete confirmation](docs/screenshots/delete-confirm.png) -->
-
-## 8. Submission
-
-> TODO before submitting: deploy both halves and fill these in.
-
-- **GitHub repository:** https://github.com/Rahul-Sahani04/patient-admission-management-app
+- **Repository:** https://github.com/Rahul-Sahani04/patient-admission-management-app
 - **Live frontend:** https://frontend-murex-seven-fy11t2yaq0.vercel.app (Vercel project `frontend`, root directory `frontend/`; `VITE_API_URL=https://patient-backend-coral.vercel.app/api/v1`)
 - **Live backend:** https://patient-backend-coral.vercel.app (Vercel project `patient-backend`, root directory `backend/`, FastAPI on the Python runtime; `FRONTEND_URL` set to the live frontend origin for CORS)
 
-Deployment notes: both projects are Git-connected to `main`, so a push redeploys both. Vercel Functions have a read-only filesystem, so a local SQLite file cannot be used in production — the backend uses the pooled Neon Postgres `DATABASE_URL` provisioned by the Vercel Marketplace integration (`patient-admission-db`). If `DATABASE_URL` is unset on Vercel it falls back to an ephemeral SQLite file in `/tmp`; locally it defaults to `backend/patients.db`.
-
-Email both links to **adithya@dscribe.in** with your full name in the subject line.
+Both projects are Git-connected to `main`, so a push redeploys both. Vercel Functions have a read-only filesystem, so a local SQLite file cannot be used in production — the backend uses the pooled Neon Postgres `DATABASE_URL` provisioned by the Vercel Marketplace integration (`patient-admission-db`). If `DATABASE_URL` is unset on Vercel it falls back to an ephemeral SQLite file in `/tmp`; locally it defaults to `backend/patients.db`.

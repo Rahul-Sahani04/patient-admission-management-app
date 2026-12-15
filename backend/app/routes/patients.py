@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Patient
 from app.options import get_options
-from app.schemas import PatientCreate, PatientOut, PatientUpdate
+from app.schemas import PatientBase, PatientOut
 
 router = APIRouter(prefix="/api/v1", tags=["patients"])
 
@@ -44,7 +44,7 @@ def get_patient(patient_id: int, db: Session = Depends(get_db)) -> Patient:
 @router.post(
     "/patients", response_model=PatientOut, status_code=status.HTTP_201_CREATED
 )
-def create_patient(payload: PatientCreate, db: Session = Depends(get_db)) -> Patient:
+def create_patient(payload: PatientBase, db: Session = Depends(get_db)) -> Patient:
     patient = Patient(**payload.model_dump())
     db.add(patient)
     db.commit()
@@ -54,7 +54,7 @@ def create_patient(payload: PatientCreate, db: Session = Depends(get_db)) -> Pat
 
 @router.put("/patients/{patient_id}", response_model=PatientOut)
 def update_patient(
-    patient_id: int, payload: PatientUpdate, db: Session = Depends(get_db)
+    patient_id: int, payload: PatientBase, db: Session = Depends(get_db)
 ) -> Patient:
     """Full update; the existing id is preserved."""
     patient = _get_patient_or_404(db, patient_id)
