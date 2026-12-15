@@ -55,6 +55,31 @@ def test_delete_patient(client):
     assert client.get(f"/api/v1/patients/{patient_id}").status_code == 404
 
 
+def test_patient_out_serializes_stored_values_outside_option_lists():
+    # Rows already in the database (e.g. seeded before an option list changed)
+    # must still serialize on reads; write validation stays strict (see
+    # test_validation_enums_must_be_from_lists).
+    from datetime import date
+
+    from app.models import Patient
+    from app.schemas import PatientOut
+
+    patient = Patient(
+        name="Seeded Patient",
+        age=39,
+        gender="Male",
+        ward="Emergency Ward",
+        department="Emergency Medicine",
+        doctor="Dr. Karan Joshi",
+        admission_date=date(2026, 12, 14),
+        status="Admitted",
+    )
+    patient.id = 999  # transient instance: no DB-generated id yet
+    out = PatientOut.model_validate(patient)
+    assert out.department == "Emergency Medicine"
+    assert out.doctor == "Dr. Karan Joshi"
+
+
 def test_not_found(client):
     assert client.get("/api/v1/patients/9999").status_code == 404
     assert client.delete("/api/v1/patients/9999").status_code == 404

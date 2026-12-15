@@ -24,7 +24,14 @@ def _check_option(field: str, label: str, value: object) -> str:
     return value
 
 
-class PatientBase(BaseModel):
+class _PatientFields(BaseModel):
+    """Plain patient fields with no validators.
+
+    Reads (``PatientOut``) use this directly: values already stored in the
+    database must always be serialisable, even if they predate the current
+    option lists, so a list request can never fail on stored data.
+    """
+
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(..., max_length=MAX_NAME_LENGTH)
@@ -35,6 +42,10 @@ class PatientBase(BaseModel):
     doctor: str
     admission_date: date
     status: str = "Admitted"
+
+
+class PatientBase(_PatientFields):
+    """Write schema: every field is re-validated before anything is saved."""
 
     @field_validator("name", mode="before")
     @classmethod
@@ -117,7 +128,8 @@ class PatientUpdate(PatientBase):
     """Payload for PUT /patients/{id} (full update, id preserved)."""
 
 
-class PatientOut(PatientBase):
+class PatientOut(_PatientFields):
+    # Read schema only: no option/format validators (see _PatientFields).
     # ``date``/``datetime`` fields are serialised to ISO strings in JSON.
     model_config = ConfigDict(from_attributes=True)
 
