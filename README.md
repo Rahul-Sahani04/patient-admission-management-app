@@ -178,7 +178,9 @@ restarts.
 > TODO before submitting: deploy both halves and fill these in.
 
 - **GitHub repository:** https://github.com/Rahul-Sahani04/patient-admission-management-app
-- **Live frontend:** _TODO — e.g. Vercel/Netlify URL (set `VITE_API_URL` to the backend's `/api/v1`)_
-- **Live backend:** _TODO — e.g. Render/Railway URL, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT` from `backend/`, and set `FRONTEND_URL` to the live frontend origin_
+- **Live frontend:** https://frontend-murex-seven-fy11t2yaq0.vercel.app (Vercel project `frontend`, root directory `frontend/`; `VITE_API_URL=https://patient-backend-coral.vercel.app/api/v1`)
+- **Live backend:** https://patient-backend-coral.vercel.app (Vercel project `patient-backend`, root directory `backend/`, FastAPI on the Python runtime; `FRONTEND_URL` set to the live frontend origin for CORS)
+
+Deployment notes: both projects are Git-connected to `main`, so a push redeploys both. Vercel Functions have a read-only filesystem, so a local SQLite file cannot be used in production — the backend uses the pooled Neon Postgres `DATABASE_URL` provisioned by the Vercel Marketplace integration (`patient-admission-db`). If `DATABASE_URL` is unset on Vercel it falls back to an ephemeral SQLite file in `/tmp`; locally it defaults to `backend/patients.db`.
 
 Email both links to **adithya@dscribe.in** with your full name in the subject line.
